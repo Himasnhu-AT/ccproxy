@@ -1,5 +1,5 @@
 {
-  "name": "claude-code-proxy",
+  "name": "claudeproxy",
   "version": "1.0.0",
   "description": "Use Claude Code with any AI provider: OpenAI, Gemini, or Ollama",
   "type": "module",
