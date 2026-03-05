@@ -15,6 +15,7 @@ const PROVIDER_COLORS: Record<string, string> = {
 };
 
 export function logRequest(
+  requestId: string,
   claudeModel: string,
   targetModel: string,
   provider: string,
@@ -29,9 +30,20 @@ export function logRequest(
 
   console.log(
     `${DIM}[${new Date().toISOString()}]${RESET} ` +
+    `${BOLD}${requestId}${RESET} ` +
     `${CYAN}${claudeModel}${RESET} ${DIM}→${RESET} ` +
     `${providerColor}${BOLD}${provider}/${targetModel}${RESET} ` +
     `${DIM}msgs:${numMessages} tools:${numTools}${RESET} ` +
     `${status} ${duration}`
   );
+}
+
+export function logVerbose(requestId: string, type: "PROMPT" | "RESPONSE", data: any) {
+  const color = type === "PROMPT" ? YELLOW : GREEN;
+  console.log(
+    `${DIM}[${new Date().toISOString()}]${RESET} ` +
+    `${BOLD}${requestId}${RESET} ` +
+    `${color}${BOLD}[${type}]${RESET}`
+  );
+  console.log(`${DIM}${JSON.stringify(data, null, 2)}${RESET}\n`);
 }

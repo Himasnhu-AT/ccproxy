@@ -3,31 +3,46 @@ import Fastify from "fastify";
 import { config } from "./config.js";
 import { translateRequest } from "./translator.js";
 import { forwardToOpenAI, forwardToGemini, forwardToOllama } from "./providers/index.js";
-import { logRequest } from "./logger.js";
+import { logRequest, logVerbose } from "./logger.js";
 import type { AnthropicRequest } from "./types.js";
+import { randomBytes } from "node:crypto";
 
 const fastify = Fastify({ logger: false });
+
+function generateId() {
+  return randomBytes(4).toString("hex");
+}
 
 fastify.post("/v1/messages", async (request, reply) => {
   const body = request.body as AnthropicRequest;
   const startTime = Date.now();
+  const requestId = generateId();
 
   try {
     const { provider, model, translatedRequest } = translateRequest(body);
 
+    if (config.verbose) {
+      logVerbose(requestId, "PROMPT", body);
+    }
+
     let response;
     if (provider === "openai") {
-      response = await forwardToOpenAI(translatedRequest, model, reply);
+      response = await forwardToOpenAI(translatedRequest, model, reply, requestId);
     } else if (provider === "gemini") {
-      response = await forwardToGemini(translatedRequest, model, reply);
+      response = await forwardToGemini(translatedRequest, model, reply, requestId);
     } else if (provider === "ollama") {
-      response = await forwardToOllama(translatedRequest, model, reply);
+      response = await forwardToOllama(translatedRequest, model, reply, requestId);
     } else {
       reply.code(400).send({ error: `Unknown provider: ${provider}` });
       return;
     }
 
+    if (config.verbose && !body.stream) {
+      logVerbose(requestId, "RESPONSE", response);
+    }
+
     logRequest(
+      requestId,
       body.model,
       model,
       provider,
@@ -40,6 +55,16 @@ fastify.post("/v1/messages", async (request, reply) => {
     return response;
   } catch (err: any) {
     fastify.log.error(err);
+    logRequest(
+      requestId,
+      body.model,
+      "error",
+      "unknown",
+      body.messages?.length ?? 0,
+      body.tools?.length ?? 0,
+      500,
+      Date.now() - startTime
+    );
     reply.code(500).send({
       type: "error",
       error: { type: "server_error", message: err?.message ?? "Internal server error" },

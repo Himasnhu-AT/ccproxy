@@ -32,6 +32,7 @@ class Config {
   readonly geminiApiKey: string;
   readonly ollamaApiBase: string;
   readonly port: number;
+  readonly verbose: boolean;
 
   readonly openaiModels = OPENAI_MODELS;
   readonly geminiModels = GEMINI_MODELS;
@@ -43,6 +44,7 @@ class Config {
     this.geminiApiKey = process.env.GEMINI_API_KEY ?? "";
     this.ollamaApiBase = process.env.OLLAMA_API_BASE ?? "http://localhost:11434";
     this.port = parseInt(process.env.PORT ?? "8082", 10);
+    this.verbose = process.env.VERBOSE === "true";
 
     // Defaults based on provider
     if (this.preferredProvider === "gemini") {

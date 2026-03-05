@@ -9,6 +9,7 @@ const { values } = parseArgs({
     "big-model": { type: "string" },
     "small-model": { type: "string" },
     "ollama-base": { type: "string" },
+    verbose: { type: "boolean", short: "v" },
     help: { type: "boolean", short: "h" },
   },
   strict: false,
@@ -27,6 +28,7 @@ OPTIONS
   --big-model <model>       Model for sonnet/large requests
   --small-model <model>     Model for haiku/small requests
   --ollama-base <url>       Ollama base URL (default: http://localhost:11434)
+  -v, --verbose             Show detailed request/response logs
   -h, --help                Show this help
 
 ENVIRONMENT VARIABLES
@@ -37,6 +39,7 @@ ENVIRONMENT VARIABLES
   BIG_MODEL                 Model for large requests
   SMALL_MODEL               Model for small requests
   PORT                      Server port
+  VERBOSE                   Set to "true" for verbose logging
 
 EXAMPLES
   # Use OpenAI
@@ -45,8 +48,8 @@ EXAMPLES
   # Use Gemini
   GEMINI_API_KEY=AIza... claude-code-proxy --provider gemini
 
-  # Use Ollama (local)
-  claude-code-proxy --provider ollama --big-model llama3.3 --small-model llama3.2
+  # Use Ollama (local) with verbose logging
+  claude-code-proxy --provider ollama -v
 
   # Then connect Claude Code:
   ANTHROPIC_BASE_URL=http://localhost:8082 claude
@@ -60,6 +63,7 @@ if (values.provider) process.env.PREFERRED_PROVIDER = values.provider as string;
 if (values["big-model"]) process.env.BIG_MODEL = values["big-model"] as string;
 if (values["small-model"]) process.env.SMALL_MODEL = values["small-model"] as string;
 if (values["ollama-base"]) process.env.OLLAMA_API_BASE = values["ollama-base"] as string;
+if (values.verbose) process.env.VERBOSE = "true";
 
 // Dynamic import after env vars are set
 await import("./server.js");

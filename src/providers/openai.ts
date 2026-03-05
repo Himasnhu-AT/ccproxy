@@ -3,10 +3,11 @@ import { config } from "../config.js";
 import { convertNonStreaming, convertStream } from "../converter.js";
 import type { OpenAIRequest } from "../types.js";
 import type { FastifyReply } from "fastify";
+import { logVerbose } from "../logger.js";
 
 const client = new OpenAI({ apiKey: config.openaiApiKey });
 
-export async function forwardToOpenAI(req: OpenAIRequest, model: string, reply: FastifyReply) {
+export async function forwardToOpenAI(req: OpenAIRequest, model: string, reply: FastifyReply, requestId?: string) {
   if (req.stream) {
     reply.raw.setHeader("Content-Type", "text/event-stream");
     reply.raw.setHeader("Cache-Control", "no-cache");
@@ -16,6 +17,9 @@ export async function forwardToOpenAI(req: OpenAIRequest, model: string, reply: 
 
     async function* lines() {
       for await (const chunk of stream) {
+        if (config.verbose && requestId) {
+          logVerbose(requestId, "RESPONSE", chunk);
+        }
         yield `data: ${JSON.stringify(chunk)}\n`;
       }
       yield "data: [DONE]\n";
