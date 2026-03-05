@@ -5,13 +5,21 @@ import type { OpenAIRequest } from "../types.js";
 import type { FastifyReply } from "fastify";
 import { logVerbose } from "../logger.js";
 
-// Ollama supports OpenAI-compatible API at /v1
-const client = new OpenAI({
-  apiKey: "ollama", // Ollama doesn't require a real key
-  baseURL: `${config.ollamaApiBase}/v1`,
-});
+let client: OpenAI | null = null;
+
+function getClient() {
+  if (!client) {
+    client = new OpenAI({
+      apiKey: "ollama", // Ollama doesn't require a real key
+      baseURL: `${config.ollamaApiBase}/v1`,
+    });
+  }
+  return client;
+}
 
 export async function forwardToOllama(req: OpenAIRequest, model: string, reply: FastifyReply, requestId?: string) {
+  const client = getClient();
+  
   // Ollama doesn't support some OpenAI-specific params
   const cleanReq = { ...req };
   // Remove unsupported fields for Ollama
@@ -26,7 +34,7 @@ export async function forwardToOllama(req: OpenAIRequest, model: string, reply: 
 
     async function* lines() {
       for await (const chunk of stream) {
-        if (config.verbose && requestId) {
+        if (config.verbose >= 2 && requestId) {
           logVerbose(requestId, "RESPONSE", chunk);
         }
         yield `data: ${JSON.stringify(chunk)}\n`;

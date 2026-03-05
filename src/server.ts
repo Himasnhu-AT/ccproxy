@@ -3,7 +3,7 @@ import Fastify from "fastify";
 import { config } from "./config.js";
 import { translateRequest } from "./translator.js";
 import { forwardToOpenAI, forwardToGemini, forwardToOllama } from "./providers/index.js";
-import { logRequest, logVerbose } from "./logger.js";
+import { logRequest, logVerbose, logRequestStart, logInfo } from "./logger.js";
 import type { AnthropicRequest } from "./types.js";
 import { randomBytes } from "node:crypto";
 
@@ -21,7 +21,18 @@ fastify.post("/v1/messages", async (request, reply) => {
   try {
     const { provider, model, translatedRequest } = translateRequest(body);
 
-    if (config.verbose) {
+    logRequestStart(
+      requestId,
+      body.model,
+      model,
+      provider,
+      body.messages?.length ?? 0,
+      body.tools?.length ?? 0
+    );
+
+    logInfo(requestId, `Forwarding to ${provider} as ${model}`);
+
+    if (config.verbose >= 2) {
       logVerbose(requestId, "PROMPT", body);
     }
 
@@ -37,9 +48,11 @@ fastify.post("/v1/messages", async (request, reply) => {
       return;
     }
 
-    if (config.verbose && !body.stream) {
+    if (config.verbose >= 2 && !body.stream) {
       logVerbose(requestId, "RESPONSE", response);
     }
+
+    logInfo(requestId, "Request processed successfully");
 
     logRequest(
       requestId,
@@ -54,7 +67,7 @@ fastify.post("/v1/messages", async (request, reply) => {
 
     return response;
   } catch (err: any) {
-    fastify.log.error(err);
+    console.error(`\n❌ Error processing request ${requestId}:`, err);
     logRequest(
       requestId,
       body.model,
@@ -81,6 +94,7 @@ const start = async () => {
     console.log(`   Provider : ${config.preferredProvider}`);
     console.log(`   Big model: ${config.bigModel}`);
     console.log(`   Small mdl: ${config.smallModel}`);
+    console.log(`   Verbose  : ${config.verbose}`);
     if (config.preferredProvider === "ollama") {
       console.log(`   Ollama   : ${config.ollamaApiBase}`);
     }

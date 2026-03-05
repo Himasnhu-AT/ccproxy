@@ -5,13 +5,21 @@ import type { OpenAIRequest } from "../types.js";
 import type { FastifyReply } from "fastify";
 import { logVerbose } from "../logger.js";
 
-// Gemini supports an OpenAI-compatible endpoint
-const client = new OpenAI({
-  apiKey: config.geminiApiKey,
-  baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
-});
+let client: OpenAI | null = null;
+
+function getClient() {
+  if (!client) {
+    client = new OpenAI({
+      apiKey: config.geminiApiKey,
+      baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
+    });
+  }
+  return client;
+}
 
 export async function forwardToGemini(req: OpenAIRequest, model: string, reply: FastifyReply, requestId?: string) {
+  const client = getClient();
+
   // Gemini doesn't support top_p in the same way, strip it if 1
   const cleanReq = { ...req };
   if (cleanReq.top_p === 1) delete cleanReq.top_p;
@@ -25,7 +33,7 @@ export async function forwardToGemini(req: OpenAIRequest, model: string, reply: 
 
     async function* lines() {
       for await (const chunk of stream) {
-        if (config.verbose && requestId) {
+        if (config.verbose >= 2 && requestId) {
           logVerbose(requestId, "RESPONSE", chunk);
         }
         yield `data: ${JSON.stringify(chunk)}\n`;
