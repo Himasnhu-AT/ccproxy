@@ -20,7 +20,7 @@ export async function forwardToGemini(req: OpenAIRequest, model: string, reply: 
     reply.raw.setHeader("Cache-Control", "no-cache");
     reply.raw.setHeader("Connection", "keep-alive");
 
-    const stream = await client.chat.completions.create({ ...cleanReq, stream: true } as any);
+    const stream = await client.chat.completions.create({ ...cleanReq, stream: true } as any) as any;
 
     async function* lines() {
       for await (const chunk of stream) {

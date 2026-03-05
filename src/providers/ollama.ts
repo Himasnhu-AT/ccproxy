@@ -4,15 +4,24 @@ import { convertNonStreaming, convertStream } from "../converter.js";
 import type { OpenAIRequest } from "../types.js";
 import type { FastifyReply } from "fastify";
 
-const client = new OpenAI({ apiKey: config.openaiApiKey });
+// Ollama supports OpenAI-compatible API at /v1
+const client = new OpenAI({
+  apiKey: "ollama", // Ollama doesn't require a real key
+  baseURL: `${config.ollamaApiBase}/v1`,
+});
 
-export async function forwardToOpenAI(req: OpenAIRequest, model: string, reply: FastifyReply) {
-  if (req.stream) {
+export async function forwardToOllama(req: OpenAIRequest, model: string, reply: FastifyReply) {
+  // Ollama doesn't support some OpenAI-specific params
+  const cleanReq = { ...req };
+  // Remove unsupported fields for Ollama
+  delete (cleanReq as any).parallel_tool_calls;
+
+  if (cleanReq.stream) {
     reply.raw.setHeader("Content-Type", "text/event-stream");
     reply.raw.setHeader("Cache-Control", "no-cache");
     reply.raw.setHeader("Connection", "keep-alive");
 
-    const stream = await client.chat.completions.create({ ...req, stream: true } as any);
+    const stream = await client.chat.completions.create({ ...cleanReq, stream: true } as any) as any;
 
     async function* lines() {
       for await (const chunk of stream) {
@@ -29,6 +38,6 @@ export async function forwardToOpenAI(req: OpenAIRequest, model: string, reply: 
     return reply;
   }
 
-  const response = await client.chat.completions.create({ ...req, stream: false } as any);
+  const response = await client.chat.completions.create({ ...cleanReq, stream: false } as any);
   return convertNonStreaming(response, model);
 }
