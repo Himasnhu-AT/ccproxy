@@ -85,7 +85,7 @@ fastify.post("/v1/messages", async (request, reply) => {
   }
 });
 
-fastify.get("/health", async () => ({ status: "ok", config: config.summary() }));
+fastify.get("/health", async () => ({ status: "ok" }));
 
 const start = async () => {
   try {

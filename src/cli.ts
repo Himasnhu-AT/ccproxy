@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
+import { createRequire } from "node:module";
+import { spawn as sp } from "node:child_process";
 import { config, Provider } from "./config.js";
-
-// CLI wrapper - allows: ccproxy [server|config] [--port 8082] [--provider openai]
-import { execSync as exec, spawn as sp } from "node:child_process";
 import chalk from "chalk";
 import figlet from "figlet";
 
-// TODO: show version, and if update is available
+const require = createRequire(import.meta.url);
+const { version } = require("../package.json");
+
 console.log(
   chalk.cyan(
     figlet.textSync("ccproxy", {
@@ -16,21 +17,22 @@ console.log(
     }),
   ),
 );
+console.log(chalk.dim(`  v${version}\n`));
+// IMP: Add npm update check here in the future (e.g. using update-notifier)
 
 const args = process.argv.slice(2);
 const command = args[0];
 
-// Define options for parseArgs
-const options: any = {
-  port: { type: "string", short: "p" },
-  provider: { type: "string" },
-  "big-model": { type: "string" },
-  "small-model": { type: "string" },
-  "ollama-base": { type: "string" },
-  "openai-key": { type: "string" },
-  "gemini-key": { type: "string" },
-  verbose: { type: "string", short: "v" },
-  help: { type: "boolean", short: "h" },
+const options = {
+  port: { type: "string" as const, short: "p" as const },
+  provider: { type: "string" as const },
+  "big-model": { type: "string" as const },
+  "small-model": { type: "string" as const },
+  "ollama-base": { type: "string" as const },
+  "openai-key": { type: "string" as const },
+  "gemini-key": { type: "string" as const },
+  verbose: { type: "string" as const, short: "v" as const },
+  help: { type: "boolean" as const, short: "h" as const },
 };
 
 const { values } = parseArgs({
@@ -84,48 +86,48 @@ async function isServerRunning(port: number): Promise<boolean> {
   try {
     const res = await fetch(`http://localhost:${port}/health`);
     return res.ok;
-  } catch (e) {
+  } catch {
     return false;
   }
 }
 
-function getUpdatesFromArgs() {
-  const updates: any = {};
+interface ConfigUpdates {
+  port?: number;
+  preferredProvider?: Provider;
+  verbose?: number;
+  providers?: Record<string, Partial<{ apiKey: string; apiBase: string; bigModel: string; smallModel: string }>>;
+}
+
+function getUpdatesFromArgs(): ConfigUpdates {
+  const updates: ConfigUpdates = {};
   if (values.port) updates.port = parseInt(values.port as string, 10);
   if (values.provider) updates.preferredProvider = values.provider as Provider;
 
-  // Manual scan for verbose to be extremely robust against pnpm/shell flag mangling
   let vLevel: number | undefined = undefined;
 
-  // 1. Check parseArgs values
-  const vVal = values.verbose ?? (values as any).v ?? (values as any).verbose;
+  const vVal = values.verbose;
   if (vVal !== undefined) {
     if (vVal === "true") vLevel = 1;
     else if (vVal === "0" || vVal === "1" || vVal === "2")
       vLevel = parseInt(vVal, 10);
   }
 
-  // 2. Manual scan for -v, --v, -verbose, --verbose
+  // Fallback: manual scan to handle shell flag mangling (e.g. -v without value)
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
-    if (
-      arg === "-v" ||
-      arg === "--v" ||
-      arg === "-verbose" ||
-      arg === "--verbose"
-    ) {
+    if (arg === "-v" || arg === "--v" || arg === "-verbose" || arg === "--verbose") {
       const next = args[i + 1];
       if (next && (next === "0" || next === "1" || next === "2")) {
         vLevel = parseInt(next, 10);
       } else {
-        vLevel = 1; // default if flag exists but no level
+        vLevel = 1;
       }
     }
   }
 
   if (vLevel !== undefined) updates.verbose = vLevel;
 
-  const providers: any = {};
+  const providers: ConfigUpdates["providers"] = {};
   const targetProvider =
     (values.provider as Provider) ?? config.preferredProvider;
 
@@ -137,16 +139,16 @@ function getUpdatesFromArgs() {
     values["gemini-key"]
   ) {
     providers[targetProvider] = {};
-    if (values["big-model"])
-      providers[targetProvider].bigModel = values["big-model"];
-    if (values["small-model"])
-      providers[targetProvider].smallModel = values["small-model"];
-    if (values["ollama-base"])
-      providers[targetProvider].apiBase = values["ollama-base"];
-    if (values["openai-key"])
-      providers[targetProvider].apiKey = values["openai-key"];
-    if (values["gemini-key"])
-      providers[targetProvider].apiKey = values["gemini-key"];
+    const bigModel = values["big-model"];
+    const smallModel = values["small-model"];
+    const ollamaBase = values["ollama-base"];
+    const openaiKey = values["openai-key"];
+    const geminiKey = values["gemini-key"];
+    if (typeof bigModel === "string") providers[targetProvider].bigModel = bigModel;
+    if (typeof smallModel === "string") providers[targetProvider].smallModel = smallModel;
+    if (typeof ollamaBase === "string") providers[targetProvider].apiBase = ollamaBase;
+    if (typeof openaiKey === "string") providers[targetProvider].apiKey = openaiKey;
+    if (typeof geminiKey === "string") providers[targetProvider].apiKey = geminiKey;
     updates.providers = providers;
   }
   return updates;

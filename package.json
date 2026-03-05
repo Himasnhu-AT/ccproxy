@@ -1,6 +1,6 @@
 {
-  "name": "claudeproxy",
-  "version": "1.0.0",
+  "name": "claudebox",
+  "version": "0.1.0",
   "description": "Use Claude Code with any AI provider: OpenAI, Gemini, or Ollama",
   "type": "module",
   "main": "dist/server.js",
@@ -22,7 +22,7 @@
     "proxy",
     "claude-code"
   ],
-  "license": "MIT",
+  "license": "BSD-3-Clause",
   "dependencies": {
     "chalk": "^5.6.2",
     "dotenv": "^16.4.5",
@@ -36,11 +36,24 @@
     "typescript": "^5.7.0"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.0.0"
   },
   "files": [
     "dist",
     "README.md",
-    ".env.example"
-  ]
+    "LICENSE"
+  ],
+  "homepage": "https://github.com/himasnhu-at/ccproxy#readme",
+  "bugs": {
+    "url": "https://github.com/himasnhu-at/ccproxy/issues"
+  },
+  "author": {
+    "name": "Himanshu",
+    "email": "hyattherate2005@gmail.com",
+    "url": "https://himanshuat.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/himasnhu-at/mockserver.git"
+  }
 }

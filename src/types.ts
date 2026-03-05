@@ -1,4 +1,4 @@
-// ─── Anthropic (incoming) ────────────────────────────────────────────────────
+// Anthropic (incoming)
 
 export interface AnthropicContentBlockText {
   type: "text";
@@ -53,7 +53,7 @@ export interface AnthropicRequest {
   stop_sequences?: string[];
 }
 
-// ─── OpenAI (outgoing) ───────────────────────────────────────────────────────
+// OpenAI (outgoing)
 
 export interface OpenAIContentPartText {
   type: "text";
@@ -102,7 +102,7 @@ export interface OpenAIRequest {
   stop?: string[];
 }
 
-// ─── Translated request ──────────────────────────────────────────────────────
+// Translated result
 
 export interface TranslatedRequest {
   provider: "openai" | "gemini" | "ollama";

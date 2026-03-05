@@ -8,8 +8,16 @@ export default function Home() {
       {/* ━━━ NAVIGATION ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       <nav className="fixed top-0 inset-x-0 z-[100] bg-black/80 backdrop-saturate-[180%] backdrop-blur-[20px] border-b border-white/10">
         <div className="max-w-[1080px] mx-auto px-6 flex items-center justify-between h-12">
-          <a href="#" className="flex items-center gap-2.5 text-[#f5f5f7] no-underline">
-            <Image src="/ccproxy-logo.svg" alt="CCProxy" width={22} height={22} />
+          <a
+            href="#"
+            className="flex items-center gap-2.5 text-[#f5f5f7] no-underline"
+          >
+            <Image
+              src="/ccproxy-logo.svg"
+              alt="CCProxy"
+              width={22}
+              height={22}
+            />
             <span className="text-[14px] font-semibold tracking-[-0.01em]">
               ccproxy
             </span>
@@ -66,18 +74,22 @@ export default function Home() {
             style={{ animation: "fadeInUp 0.7s ease-out 0.2s both" }}
           >
             A lightweight proxy that translates Anthropic API requests into
-            OpenAI&#8209;compatible format. OpenAI, Gemini, Ollama — one command, zero&nbsp;friction.
+            OpenAI&#8209;compatible format. OpenAI, Gemini, Ollama — one
+            command, zero&nbsp;friction.
           </p>
 
           <div
             className="flex items-center justify-center gap-4 flex-wrap"
             style={{ animation: "fadeInUp 0.7s ease-out 0.3s both" }}
           >
-            <a href="#quick-start" className="btn-primary flex items-center gap-2">
+            <a
+              href="#quick-start"
+              className="btn-primary flex items-center gap-2"
+            >
               Get Started <ArrowRight className="w-4 h-4" />
             </a>
             <a
-              href="https://www.npmjs.com/package/claudeproxy"
+              href="https://www.npmjs.com/package/claudebox"
               target="_blank"
               rel="noopener noreferrer"
               className="btn-secondary flex items-center gap-2"
@@ -100,18 +112,24 @@ export default function Home() {
               <span className="ml-3 text-[12px] text-[#6e6e73]">Terminal</span>
             </div>
             <div className="terminal-content">
-              <div className="text-[#6e6e73]"># Start Claude Code with the proxy</div>
+              <div className="text-[#6e6e73]">
+                # Start Claude Code with the proxy
+              </div>
               <div>
                 <span className="text-[#30d158]">$</span>{" "}
                 <span className="text-[#f5f5f7]">ccproxy</span>
               </div>
-              <div className="text-[#6e6e73] mt-3"># Start the proxy server standalone</div>
+              <div className="text-[#6e6e73] mt-3">
+                # Start the proxy server standalone
+              </div>
               <div>
                 <span className="text-[#30d158]">$</span>{" "}
                 <span className="text-[#f5f5f7]">ccproxy</span>{" "}
                 <span className="text-[#2997ff]">server</span>
               </div>
-              <div className="text-[#6e6e73] mt-3"># View your current configuration</div>
+              <div className="text-[#6e6e73] mt-3">
+                # View your current configuration
+              </div>
               <div>
                 <span className="text-[#30d158]">$</span>{" "}
                 <span className="text-[#f5f5f7]">ccproxy</span>{" "}
@@ -132,7 +150,8 @@ export default function Home() {
             <p className="section-label">How it works</p>
             <h2 className="section-heading">Transparent by design.</h2>
             <p className="section-desc mt-4 mx-auto">
-              Five steps, zero configuration changes to Claude Code. The proxy handles everything silently.
+              Five steps, zero configuration changes to Claude Code. The proxy
+              handles everything silently.
             </p>
           </div>
 
@@ -174,13 +193,17 @@ export default function Home() {
             <p className="section-label">Providers</p>
             <h2 className="section-heading">Your model, your rules.</h2>
             <p className="section-desc mt-4 mx-auto">
-              Switch between providers with a single flag. Each one is purpose-built for its ecosystem.
+              Switch between providers with a single flag. Each one is
+              purpose-built for its ecosystem.
             </p>
           </div>
 
           <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-5">
             {PROVIDERS.map((p) => (
-              <div key={p.name} className="glass-card relative p-8 overflow-hidden">
+              <div
+                key={p.name}
+                className="glass-card relative p-8 overflow-hidden"
+              >
                 {/* Top accent line */}
                 <div
                   className="absolute top-0 inset-x-0 h-[2px] opacity-60"
@@ -201,8 +224,13 @@ export default function Home() {
                     { label: "Big model", value: p.big },
                     { label: "Small model", value: p.small },
                   ].map((m) => (
-                    <div key={m.label} className="flex items-center justify-between">
-                      <span className="text-[12px] text-[#6e6e73]">{m.label}</span>
+                    <div
+                      key={m.label}
+                      className="flex items-center justify-between"
+                    >
+                      <span className="text-[12px] text-[#6e6e73]">
+                        {m.label}
+                      </span>
                       <code className="text-[12px] font-mono bg-white/5 border border-white/10 rounded-md px-2.5 py-[3px] text-[#f5f5f7]">
                         {m.value}
                       </code>
@@ -229,7 +257,8 @@ export default function Home() {
             <code className="text-[#a1a1a6]">
               <div className="text-[#6e6e73]"># Install globally</div>
               <div>
-                <span className="text-[#30d158]">npm</span> install -g claude-code-proxy
+                <span className="text-[#30d158]">npm</span> install -g
+                claude-code-proxy
               </div>
               <br />
               <div className="text-[#6e6e73]"># Or use npx directly</div>
@@ -237,12 +266,16 @@ export default function Home() {
                 <span className="text-[#30d158]">npx</span> claude-code-proxy
               </div>
               <br />
-              <div className="text-[#6e6e73]"># Start Claude Code (launches proxy + claude)</div>
+              <div className="text-[#6e6e73]">
+                # Start Claude Code (launches proxy + claude)
+              </div>
               <div>
                 <span className="text-[#30d158]">ccproxy</span>
               </div>
               <br />
-              <div className="text-[#6e6e73]"># Start proxy server standalone</div>
+              <div className="text-[#6e6e73]">
+                # Start proxy server standalone
+              </div>
               <div>
                 <span className="text-[#30d158]">ccproxy</span>{" "}
                 <span className="text-[#2997ff]">server</span>{" "}
@@ -306,8 +339,16 @@ export default function Home() {
       {/* ━━━ FOOTER ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       <footer className="py-16 px-6">
         <div className="max-w-[1080px] mx-auto flex flex-col items-center gap-5 text-center">
-          <a href="#" className="flex items-center gap-2 text-[#f5f5f7] no-underline">
-            <Image src="/ccproxy-logo.svg" alt="CCProxy" width={18} height={18} />
+          <a
+            href="#"
+            className="flex items-center gap-2 text-[#f5f5f7] no-underline"
+          >
+            <Image
+              src="/ccproxy-logo.svg"
+              alt="CCProxy"
+              width={18}
+              height={18}
+            />
             <span className="text-[14px] font-semibold">ccproxy</span>
           </a>
           <p className="text-[13px] text-[#6e6e73] max-w-[400px]">
@@ -332,7 +373,7 @@ export default function Home() {
               <LucideGithub className="w-5 h-5" />
             </a>
             <a
-              href="https://www.npmjs.com/package/claudeproxy"
+              href="https://www.npmjs.com/package/claudebox"
               target="_blank"
               rel="noopener noreferrer"
               className="text-[#6e6e73] hover:text-[#f5f5f7] transition-colors duration-200"

@@ -1,11 +1,9 @@
-// Converts OpenAI-style responses/streams → Anthropic API format
-
-export function convertNonStreaming(openAIResponse: any, claudeModel: string): any {
+export function convertNonStreaming(openAIResponse: Record<string, any>, claudeModel: string) {
   const choice = openAIResponse.choices?.[0];
   if (!choice) throw new Error("No choices in response");
 
   const msg = choice.message;
-  const content: any[] = [];
+  const content: Array<{ type: string; text?: string; id?: string; name?: string; input?: Record<string, unknown> }> = [];
 
   if (msg.content) {
     content.push({ type: "text", text: msg.content });
@@ -13,11 +11,18 @@ export function convertNonStreaming(openAIResponse: any, claudeModel: string): a
 
   if (msg.tool_calls?.length) {
     for (const tc of msg.tool_calls) {
+      let parsedInput: Record<string, unknown> = {};
+      try {
+        parsedInput = JSON.parse(tc.function.arguments || "{}");
+      } catch {
+        // IMP: Provider returned malformed tool-call JSON, falling back to empty input
+        parsedInput = {};
+      }
       content.push({
         type: "tool_use",
         id: tc.id,
         name: tc.function.name,
-        input: JSON.parse(tc.function.arguments || "{}"),
+        input: parsedInput,
       });
     }
   }

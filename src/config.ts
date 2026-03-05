@@ -66,18 +66,18 @@ class Config {
     this.providers = {
       openai: {
         apiKey: fileConfig.providers?.openai?.apiKey ?? "",
-        bigModel: fileConfig.providers?.openai?.bigModel ?? "gpt-4o",
-        smallModel: fileConfig.providers?.openai?.smallModel ?? "gpt-4o-mini",
+        bigModel: fileConfig.providers?.openai?.bigModel ?? "gpt-5.3",
+        smallModel: fileConfig.providers?.openai?.smallModel ?? "gpt-5",
       },
       gemini: {
         apiKey: fileConfig.providers?.gemini?.apiKey ?? "",
-        bigModel: fileConfig.providers?.gemini?.bigModel ?? "gemini-2.0-flash",
-        smallModel: fileConfig.providers?.gemini?.smallModel ?? "gemini-1.5-flash",
+        bigModel: fileConfig.providers?.gemini?.bigModel ?? "gemini-3.1-pro",
+        smallModel: fileConfig.providers?.gemini?.smallModel ?? "gemini-3.1-flash",
       },
       ollama: {
         apiBase: fileConfig.providers?.ollama?.apiBase ?? "http://localhost:11434",
-        bigModel: fileConfig.providers?.ollama?.bigModel ?? "llama3.3",
-        smallModel: fileConfig.providers?.ollama?.smallModel ?? "llama3.2",
+        bigModel: fileConfig.providers?.ollama?.bigModel ?? "llama3.2:3b",
+        smallModel: fileConfig.providers?.ollama?.smallModel ?? "llama3.2:3b",
       },
     };
 
@@ -106,21 +106,19 @@ class Config {
 
   save(updates: ConfigSchema) {
     try {
-      // 1. Update in-memory state with the provided delta
       if (updates.preferredProvider) this.preferredProvider = updates.preferredProvider;
       if (updates.port) this.port = updates.port;
       if (updates.verbose !== undefined) this.verbose = updates.verbose;
       if (updates.providers) {
         for (const p in updates.providers) {
           const prov = p as Provider;
-          this.providers[prov] = { 
-            ...this.providers[prov], 
-            ...updates.providers[prov] 
+          this.providers[prov] = {
+            ...this.providers[prov],
+            ...updates.providers[prov]
           };
         }
       }
 
-      // 2. Serialize the ENTIRE current state
       const fullConfig: ConfigSchema = {
         preferredProvider: this.preferredProvider,
         port: this.port,
@@ -128,7 +126,6 @@ class Config {
         providers: this.providers
       };
 
-      // 3. Write to file
       if (!fs.existsSync(CONFIG_DIR)) {
         fs.mkdirSync(CONFIG_DIR, { recursive: true });
       }

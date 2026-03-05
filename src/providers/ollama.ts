@@ -19,10 +19,9 @@ function getClient() {
 
 export async function forwardToOllama(req: OpenAIRequest, model: string, reply: FastifyReply, requestId?: string) {
   const client = getClient();
-  
-  // Ollama doesn't support some OpenAI-specific params
+
   const cleanReq = { ...req };
-  // Remove unsupported fields for Ollama
+  // IMP: Ollama doesn't support parallel_tool_calls — consider adding this to OpenAIRequest type instead of any-cast
   delete (cleanReq as any).parallel_tool_calls;
 
   if (cleanReq.stream) {
