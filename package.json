@@ -1,0 +1,36 @@
+{
+  "name": "claude-code-proxy",
+  "version": "1.0.0",
+  "description": "Use Claude Code with any AI provider: OpenAI, Gemini, or Ollama",
+  "type": "module",
+  "main": "dist/server.js",
+  "bin": {
+    "claude-code-proxy": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx watch src/cli.ts",
+    "start": "node dist/cli.js",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": ["claude", "anthropic", "openai", "gemini", "ollama", "proxy", "claude-code"],
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "fastify": "^4.28.0",
+    "openai": "^4.77.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    ".env.example"
+  ]
+}
