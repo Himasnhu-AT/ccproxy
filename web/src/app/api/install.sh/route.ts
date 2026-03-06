@@ -48,6 +48,7 @@ fi
 if ! command -v pnpm &> /dev/null; then
   echo "Installing pnpm globally..."
   npm install -g pnpm
+  pnpm setup
 else
   echo "pnpm is already installed."
 fi

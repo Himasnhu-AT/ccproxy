@@ -3,7 +3,7 @@ module.exports = {
         'type-enum': [
             2,
             'always',
-            ['refactor', 'fix', 'feat', 'wip', 'docs', 'bug', 'chore'],
+            ['refactor', 'fix', 'feat', 'wip', 'docs', 'bug', 'chore', 'patch'],
         ],
     },
 };
