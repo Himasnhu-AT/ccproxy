@@ -1,0 +1,2 @@
+#!/bin/sh
+pnpm format && pnpm build && cd web && pnpm lint && pnpm format && pnpm build && cd .. && git add . 

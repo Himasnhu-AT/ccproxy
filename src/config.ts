@@ -1,30 +1,53 @@
-import * as fs from "node:fs";
-import * as path from "node:path";
-import * as os from "node:os";
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import * as os from 'node:os';
 
-export type Provider = "openai" | "gemini" | "ollama";
+export type Provider = 'openai' | 'gemini' | 'ollama';
 
-const CONFIG_DIR = path.join(os.homedir(), ".ccproxy");
-const CONFIG_FILE = path.join(CONFIG_DIR, "config.json");
+const CONFIG_DIR = path.join(os.homedir(), '.ccproxy');
+const CONFIG_FILE = path.join(CONFIG_DIR, 'config.json');
 
 const OPENAI_MODELS = new Set([
-  "o3-mini", "o1", "o1-mini", "o1-pro",
-  "gpt-4.5-preview", "gpt-4o", "gpt-4o-audio-preview",
-  "chatgpt-4o-latest", "gpt-4o-mini", "gpt-4o-mini-audio-preview",
-  "gpt-4.1", "gpt-4.1-mini", "gpt-4.1-nano",
+  'o3-mini',
+  'o1',
+  'o1-mini',
+  'o1-pro',
+  'gpt-4.5-preview',
+  'gpt-4o',
+  'gpt-4o-audio-preview',
+  'chatgpt-4o-latest',
+  'gpt-4o-mini',
+  'gpt-4o-mini-audio-preview',
+  'gpt-4.1',
+  'gpt-4.1-mini',
+  'gpt-4.1-nano',
 ]);
 
 const GEMINI_MODELS = new Set([
-  "gemini-2.5-pro", "gemini-2.5-flash",
-  "gemini-2.5-pro-preview-03-25", "gemini-2.0-flash",
-  "gemini-1.5-pro", "gemini-1.5-flash",
+  'gemini-2.5-pro',
+  'gemini-2.5-flash',
+  'gemini-2.5-pro-preview-03-25',
+  'gemini-2.0-flash',
+  'gemini-1.5-pro',
+  'gemini-1.5-flash',
 ]);
 
 const OLLAMA_MODELS = new Set([
-  "llama3.3", "llama3.2", "llama3.1", "llama3",
-  "mistral", "mixtral", "codellama", "phi4", "phi3",
-  "deepseek-r1", "deepseek-coder", "qwen2.5", "qwen2",
-  "gemma3", "gemma2",
+  'llama3.3',
+  'llama3.2',
+  'llama3.1',
+  'llama3',
+  'mistral',
+  'mixtral',
+  'codellama',
+  'phi4',
+  'phi3',
+  'deepseek-r1',
+  'deepseek-coder',
+  'qwen2.5',
+  'qwen2',
+  'gemma3',
+  'gemma2',
 ]);
 
 interface ProviderConfig {
@@ -59,25 +82,25 @@ class Config {
     const fileConfig = this.loadFromFile();
     const isNewConfig = !fs.existsSync(CONFIG_FILE) || Object.keys(fileConfig).length === 0;
 
-    this.preferredProvider = fileConfig.preferredProvider ?? "openai";
+    this.preferredProvider = fileConfig.preferredProvider ?? 'openai';
     this.port = fileConfig.port ?? 8082;
     this.verbose = fileConfig.verbose ?? 0;
 
     this.providers = {
       openai: {
-        apiKey: fileConfig.providers?.openai?.apiKey ?? "",
-        bigModel: fileConfig.providers?.openai?.bigModel ?? "gpt-5.3",
-        smallModel: fileConfig.providers?.openai?.smallModel ?? "gpt-5",
+        apiKey: fileConfig.providers?.openai?.apiKey ?? '',
+        bigModel: fileConfig.providers?.openai?.bigModel ?? 'gpt-5.3',
+        smallModel: fileConfig.providers?.openai?.smallModel ?? 'gpt-5',
       },
       gemini: {
-        apiKey: fileConfig.providers?.gemini?.apiKey ?? "",
-        bigModel: fileConfig.providers?.gemini?.bigModel ?? "gemini-3.1-pro",
-        smallModel: fileConfig.providers?.gemini?.smallModel ?? "gemini-3.1-flash",
+        apiKey: fileConfig.providers?.gemini?.apiKey ?? '',
+        bigModel: fileConfig.providers?.gemini?.bigModel ?? 'gemini-3.1-pro',
+        smallModel: fileConfig.providers?.gemini?.smallModel ?? 'gemini-3.1-flash',
       },
       ollama: {
-        apiBase: fileConfig.providers?.ollama?.apiBase ?? "http://localhost:11434",
-        bigModel: fileConfig.providers?.ollama?.bigModel ?? "llama3.2:3b",
-        smallModel: fileConfig.providers?.ollama?.smallModel ?? "llama3.2:3b",
+        apiBase: fileConfig.providers?.ollama?.apiBase ?? 'http://localhost:11434',
+        bigModel: fileConfig.providers?.ollama?.bigModel ?? 'llama3.2:3b',
+        smallModel: fileConfig.providers?.ollama?.smallModel ?? 'llama3.2:3b',
       },
     };
 
@@ -86,19 +109,29 @@ class Config {
     }
   }
 
-  get bigModel(): string { return this.providers[this.preferredProvider].bigModel!; }
-  get smallModel(): string { return this.providers[this.preferredProvider].smallModel!; }
-  get openaiApiKey(): string { return this.providers.openai.apiKey!; }
-  get geminiApiKey(): string { return this.providers.gemini.apiKey!; }
-  get ollamaApiBase(): string { return this.providers.ollama.apiBase!; }
+  get bigModel(): string {
+    return this.providers[this.preferredProvider].bigModel!;
+  }
+  get smallModel(): string {
+    return this.providers[this.preferredProvider].smallModel!;
+  }
+  get openaiApiKey(): string {
+    return this.providers.openai.apiKey!;
+  }
+  get geminiApiKey(): string {
+    return this.providers.gemini.apiKey!;
+  }
+  get ollamaApiBase(): string {
+    return this.providers.ollama.apiBase!;
+  }
 
   private loadFromFile(): ConfigSchema {
     if (fs.existsSync(CONFIG_FILE)) {
       try {
-        const content = fs.readFileSync(CONFIG_FILE, "utf-8");
+        const content = fs.readFileSync(CONFIG_FILE, 'utf-8');
         return content ? JSON.parse(content) : {};
       } catch (e) {
-        console.error("Failed to parse config file:", e);
+        console.error('Failed to parse config file:', e);
       }
     }
     return {};
@@ -114,7 +147,7 @@ class Config {
           const prov = p as Provider;
           this.providers[prov] = {
             ...this.providers[prov],
-            ...updates.providers[prov]
+            ...updates.providers[prov],
           };
         }
       }
@@ -123,7 +156,7 @@ class Config {
         preferredProvider: this.preferredProvider,
         port: this.port,
         verbose: this.verbose,
-        providers: this.providers
+        providers: this.providers,
       };
 
       if (!fs.existsSync(CONFIG_DIR)) {
@@ -131,7 +164,7 @@ class Config {
       }
       fs.writeFileSync(CONFIG_FILE, JSON.stringify(fullConfig, null, 2));
     } catch (e) {
-      console.error("Failed to save config file:", e);
+      console.error('Failed to save config file:', e);
     }
   }
 
@@ -148,9 +181,9 @@ class Config {
   }
 
   resolveProvider(model: string): Provider {
-    if (this.isOpenAIModel(model)) return "openai";
-    if (this.isGeminiModel(model)) return "gemini";
-    if (this.isOllamaModel(model)) return "ollama";
+    if (this.isOpenAIModel(model)) return 'openai';
+    if (this.isGeminiModel(model)) return 'gemini';
+    if (this.isOllamaModel(model)) return 'ollama';
     return this.preferredProvider;
   }
 
@@ -159,7 +192,7 @@ class Config {
       preferredProvider: this.preferredProvider,
       port: this.port,
       verbose: this.verbose,
-      providers: this.providers
+      providers: this.providers,
     };
   }
 }
