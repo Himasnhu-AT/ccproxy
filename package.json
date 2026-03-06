@@ -24,13 +24,16 @@
   ],
   "license": "BSD-3-Clause",
   "dependencies": {
+    "@inquirer/prompts": "^8.3.0",
     "chalk": "^5.6.2",
     "dotenv": "^16.4.5",
     "fastify": "^4.28.0",
     "figlet": "^1.10.0",
+    "inquirer": "^13.3.0",
     "openai": "^4.77.0"
   },
   "devDependencies": {
+    "@types/inquirer": "^9.0.9",
     "@types/node": "^22.0.0",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0"

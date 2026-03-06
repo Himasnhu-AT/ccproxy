@@ -56,7 +56,8 @@ USAGE
 
 COMMANDS
   server                    Start the proxy server
-  config                    Manage configuration (API keys, models, etc.)
+  config                    Manage configuration (API keys, models, etc.) via arguments
+  configure                 Interactive configuration setup
   (default)                 Check if server is running, then start 'claude'
 
 OPTIONS
@@ -154,16 +155,18 @@ function getUpdatesFromArgs(): ConfigUpdates {
   return updates;
 }
 
-if (command === "config") {
+if (command === "config" || command === "configure") {
   const updates = getUpdatesFromArgs();
   if (Object.keys(updates).length > 0) {
     config.save(updates);
     console.log("✅ Configuration updated.");
+    process.exit(0);
   } else {
-    console.log("Current Configuration:");
-    console.log(JSON.stringify(config.summary(), null, 2));
+    // If no args are passed to `config` or `configure`, trigger interactive flow
+    const { runConfigure } = await import("./configure.js");
+    await runConfigure();
+    process.exit(0);
   }
-  process.exit(0);
 }
 
 if (command === "server") {
