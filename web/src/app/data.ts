@@ -35,15 +35,15 @@ export const PROVIDERS = [
   {
     name: 'OpenAI',
     color: '#10a37f',
-    big: 'gpt-4.1',
-    small: 'gpt-4.1-mini',
-    desc: 'GPT-4.1 and GPT-4.1-mini with full streaming and tool use support.',
+    big: 'gpt-5.2-pro',
+    small: 'gpt-5.2',
+    desc: 'gpt-5.2-pro and gpt-5.2 with full streaming and tool use support.',
   },
   {
     name: 'Google Gemini',
     color: '#4285f4',
-    big: 'gemini-2.5-pro',
-    small: 'gemini-2.5-flash',
+    big: 'gemini-3.1-pro',
+    small: 'gemini-3-flash',
     desc: 'Gemini 2.5 Pro and Flash with automatic top_p handling.',
   },
   {

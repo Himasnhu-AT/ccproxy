@@ -8,47 +8,47 @@ const CONFIG_DIR = path.join(os.homedir(), '.ccproxy');
 const CONFIG_FILE = path.join(CONFIG_DIR, 'config.json');
 
 const OPENAI_MODELS = new Set([
-  'o3-mini',
-  'o1',
-  'o1-mini',
-  'o1-pro',
-  'gpt-4.5-preview',
-  'gpt-4o',
-  'gpt-4o-audio-preview',
-  'chatgpt-4o-latest',
-  'gpt-4o-mini',
-  'gpt-4o-mini-audio-preview',
+  // GPT-5 family
+  'gpt-5.2',
+  'gpt-5.2-pro',
+  'gpt-5',
+  'gpt-5-mini',
+  'gpt-5-nano',
+
+  // GPT-4.1 family
   'gpt-4.1',
   'gpt-4.1-mini',
   'gpt-4.1-nano',
+
+  // GPT-4o family
+  'gpt-4o',
+  'gpt-4o-mini',
+
+  // reasoning models
+  'o3',
+  'o3-mini',
+  'o3-pro',
+  'o4-mini',
 ]);
 
 const GEMINI_MODELS = new Set([
+  // gemini 3.1
+  'gemini-3.1-pro',
+  'gemini-3.1-flash-lite',
+
+  // gemini 3
+  'gemini-3-pro',
+  'gemini-3-flash',
+
+  // gemini 2.5
   'gemini-2.5-pro',
   'gemini-2.5-flash',
-  'gemini-2.5-pro-preview-03-25',
-  'gemini-2.0-flash',
-  'gemini-1.5-pro',
-  'gemini-1.5-flash',
+  'gemini-2.5-flash-lite',
 ]);
 
-const OLLAMA_MODELS = new Set([
-  'llama3.3',
-  'llama3.2',
-  'llama3.1',
-  'llama3',
-  'mistral',
-  'mixtral',
-  'codellama',
-  'phi4',
-  'phi3',
-  'deepseek-r1',
-  'deepseek-coder',
-  'qwen2.5',
-  'qwen2',
-  'gemma3',
-  'gemma2',
-]);
+const MODEL_ALIASES: Record<string, string> = {
+  // Alias common short names to full model names
+};
 
 interface ProviderConfig {
   apiKey?: string;
@@ -72,7 +72,6 @@ class Config {
 
   readonly openaiModels = OPENAI_MODELS;
   readonly geminiModels = GEMINI_MODELS;
-  readonly ollamaModels = OLLAMA_MODELS;
 
   constructor() {
     if (!fs.existsSync(CONFIG_DIR)) {
@@ -176,14 +175,9 @@ class Config {
     return this.geminiModels.has(model);
   }
 
-  isOllamaModel(model: string): boolean {
-    return this.ollamaModels.has(model);
-  }
-
   resolveProvider(model: string): Provider {
     if (this.isOpenAIModel(model)) return 'openai';
     if (this.isGeminiModel(model)) return 'gemini';
-    if (this.isOllamaModel(model)) return 'ollama';
     return this.preferredProvider;
   }
 

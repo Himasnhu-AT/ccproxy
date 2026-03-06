@@ -21,7 +21,6 @@ function resolveModel(claudeModel: string): {
   // If the user explicitly passes a known model name, use it directly
   if (config.isOpenAIModel(claudeModel)) return { provider: 'openai', model: claudeModel };
   if (config.isGeminiModel(claudeModel)) return { provider: 'gemini', model: claudeModel };
-  if (config.isOllamaModel(claudeModel)) return { provider: 'ollama', model: claudeModel };
 
   // Map Claude haiku → small model, sonnet/opus → big model
   const isSmall = lc.includes('haiku');

@@ -1,5 +1,4 @@
 import { select, confirm, input, password } from '@inquirer/prompts';
-import { execSync } from 'node:child_process';
 import { config, Provider } from './config.js';
 
 export async function runConfigure() {
@@ -20,7 +19,7 @@ export async function runConfigure() {
   const preferredProvider = await select({
     message: 'Select your preferred provider:',
     choices: [
-      { name: 'Ollama (Local/Cloud)', value: 'ollama' as Provider },
+      { name: 'Ollama', value: 'ollama' as Provider },
       { name: 'OpenAI', value: 'openai' as Provider },
       { name: 'Gemini', value: 'gemini' as Provider },
     ],
@@ -33,17 +32,19 @@ export async function runConfigure() {
   };
 
   if (preferredProvider === 'ollama') {
-    const ollamaSource = await select({
-      message: 'Do you want to use local or cloud models for Ollama?',
-      choices: [
-        { name: 'Cloud models', value: 'cloud' },
-        { name: 'Local models', value: 'local' },
-      ],
-    });
+    let models: string[] = [];
+    const apiBase = config.providers.ollama.apiBase || 'http://localhost:11434';
 
-    if (ollamaSource === 'local') {
+    console.log(
+      '\n💡 Tip: To use cloud models (like kimi-k2.5:cloud), pull them first using `ollama pull <model>`.',
+    );
+    console.log('   Search for available cloud models at: https://ollama.com/search?c=cloud\n');
+
+    let bigModel = '';
+    let smallModel = '';
+
+    while (true) {
       let models: string[] = [];
-      const apiBase = config.providers.ollama.apiBase || 'http://localhost:11434';
       try {
         const res = await fetch(`${apiBase}/api/tags`);
         if (res.ok) {
@@ -55,70 +56,55 @@ export async function runConfigure() {
       }
 
       if (models.length > 0) {
-        const bigModel = await select({
-          message: 'Select a local big model:',
-          choices: models.map((m) => ({ name: m, value: m })),
+        const choices = [
+          { name: '🔄 Refresh list...', value: 'refresh_list_flag' },
+          ...models.map((m) => ({ name: m, value: m })),
+        ];
+
+        bigModel = await select({
+          message: 'Select a large model for complex reasoning:',
+          choices,
         });
-        const smallModel = await select({
-          message: 'Select a local small model:',
-          choices: models.map((m) => ({ name: m, value: m })),
+
+        if (bigModel === 'refresh_list_flag') {
+          console.log('\nRefreshing models...');
+          continue;
+        }
+
+        smallModel = await select({
+          message: 'Select a small model for fast responses:',
+          choices,
         });
-        updates.providers!.ollama = {
-          bigModel: bigModel,
-          smallModel: smallModel,
-        };
+
+        if (smallModel === 'refresh_list_flag') {
+          console.log('\nRefreshing models...');
+          continue;
+        }
+
+        break;
       } else {
         console.log(`\nCould not fetch local models from ${apiBase}. Is Ollama running?`);
-        const bigModel = await input({
-          message: 'Please enter the big model name manually:',
-          default: 'llama3.2:3b',
+        const action = await select({
+          message: 'No models found.',
+          choices: [
+            { name: '🔄 Refresh list', value: 'refresh_list_flag' },
+            { name: '❌ Cancel configuration', value: 'cancel' },
+          ],
         });
-        const smallModel = await input({
-          message: 'Please enter the small model name manually:',
-          default: 'llama3.2:3b',
-        });
-        updates.providers!.ollama = {
-          bigModel: bigModel,
-          smallModel: smallModel,
-        };
-      }
-    } else {
-      let loggedIn = false;
-      try {
-        const output = execSync('ollama login', { stdio: 'pipe', encoding: 'utf-8' });
-        if (output.includes('You are already signed in') || output.includes('Signed in as')) {
-          loggedIn = true;
+
+        if (action === 'refresh_list_flag') {
+          console.log('\nRefreshing models...');
+          continue;
+        } else {
+          return; // Exit configuration entirely
         }
-      } catch (err: any) {
-        // If it asks for interactive input, it typically fails pipe or returns an error we can catch
-        loggedIn = false;
       }
-
-      if (!loggedIn) {
-        console.log('\n❌ You are not logged into Ollama. Cloud models require authentication.');
-        console.log(
-          '👉 Please run `ollama login` in your terminal to authenticate, then try again.\n',
-        );
-        return; // Exit configuration
-      }
-
-      console.log('\n✅ Verified Ollama login status.');
-      console.log(
-        'For cloud models, you can search available options at: https://ollama.com/search?c=cloud\n',
-      );
-      const bigModel = await input({
-        message: 'Enter the cloud big model name:',
-        default: 'kimi-k2.5:cloud',
-      });
-      const smallModel = await input({
-        message: 'Enter the cloud small model name:',
-        default: 'kimi-k2.5:cloud',
-      });
-      updates.providers!.ollama = {
-        bigModel: bigModel,
-        smallModel: smallModel,
-      };
     }
+
+    updates.providers!.ollama = {
+      bigModel,
+      smallModel,
+    };
   } else {
     // For OpenAI or Gemini
     const apiKey = await password({

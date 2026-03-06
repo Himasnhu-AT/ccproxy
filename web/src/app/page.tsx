@@ -1,6 +1,7 @@
 import { ArrowRight, LucideGithub } from 'lucide-react';
 import Image from 'next/image';
 import { STEPS, PROVIDERS, CONFIG_ROWS } from './data';
+import { CopyCommand } from '../components/CopyCommand';
 
 export default function Home() {
   return (
@@ -68,20 +69,29 @@ export default function Home() {
           </p>
 
           <div
-            className="flex items-center justify-center gap-4 flex-wrap"
+            className="flex flex-col items-center justify-center gap-6 w-full"
             style={{ animation: 'fadeInUp 0.7s ease-out 0.3s both' }}
           >
-            <a href="#quick-start" className="btn-primary flex items-center gap-2">
-              Get Started <ArrowRight className="w-4 h-4" />
-            </a>
-            <a
-              href="https://www.npmjs.com/package/claudebox"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-secondary flex items-center gap-2"
-            >
-              npm install
-            </a>
+            <div className="w-full">
+              <CopyCommand command="curl -fsSL https://ccproxy.himanshuat.com/install.sh | bash" />
+            </div>
+
+            <div className="flex items-center justify-center gap-4 flex-wrap mt-2">
+              <a
+                href="#quick-start"
+                className="btn-primary flex items-center gap-2 shadow-[0_4px_14px_0_rgba(255,255,255,0.1)] hover:shadow-[0_6px_20px_rgba(255,255,255,0.15)] transition-all"
+              >
+                Get Started <ArrowRight className="w-4 h-4" />
+              </a>
+              <a
+                href="https://www.npmjs.com/package/claudebox"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-secondary flex items-center gap-2"
+              >
+                View on npm
+              </a>
+            </div>
           </div>
         </div>
 
@@ -217,37 +227,44 @@ export default function Home() {
             <h2 className="section-heading">Up and running in seconds.</h2>
           </div>
 
-          <div className="code-container">
-            <code className="text-[#a1a1a6]">
-              <div className="text-[#6e6e73]"># Install globally</div>
-              <div>
-                <span className="text-[#30d158]">npm</span> install -g claude-code-proxy
+          <div className="flex flex-col gap-5 max-w-[540px] mx-auto">
+            <div>
+              <div className="text-[13px] text-[#6e6e73] mb-2 px-2 font-mono">
+                # Run the automated installer (macOS/Linux)
               </div>
-              <br />
-              <div className="text-[#6e6e73]"># Or use npx directly</div>
-              <div>
-                <span className="text-[#30d158]">npx</span> claude-code-proxy
+              <CopyCommand
+                command="curl -fsSL https://ccproxy.himanshuat.com/install.sh | bash"
+                className="max-w-none"
+              />
+            </div>
+
+            <div>
+              <div className="text-[13px] text-[#6e6e73] mb-2 px-2 font-mono">
+                # Or install globally via npm
               </div>
-              <br />
-              <div className="text-[#6e6e73]"># Start Claude Code (launches proxy + claude)</div>
-              <div>
-                <span className="text-[#30d158]">ccproxy</span>
+              <CopyCommand command="pnpm install -g claudebox" className="max-w-none" />
+            </div>
+
+            <div>
+              <div className="text-[13px] text-[#6e6e73] mb-2 px-2 font-mono">
+                # Interactively configure models & providers
               </div>
-              <br />
-              <div className="text-[#6e6e73]"># Start proxy server standalone</div>
-              <div>
-                <span className="text-[#30d158]">ccproxy</span>{' '}
-                <span className="text-[#2997ff]">server</span>{' '}
-                <span className="text-[#2997ff]">--provider</span>{' '}
-                <span className="text-[#ff9f0a]">gemini</span>
+              <CopyCommand command="ccproxy config" className="max-w-none" />
+            </div>
+
+            <div>
+              <div className="text-[13px] text-[#6e6e73] mb-2 px-2 font-mono">
+                # Start server standalone
               </div>
-              <br />
-              <div className="text-[#6e6e73]"># View current configuration</div>
-              <div>
-                <span className="text-[#30d158]">ccproxy</span>{' '}
-                <span className="text-[#2997ff]">config</span>
+              <CopyCommand command="ccproxy server" className="max-w-none" />
+            </div>
+
+            <div>
+              <div className="text-[13px] text-[#6e6e73] mb-2 px-2 font-mono">
+                # Start Claude Code (auto-launches proxy)
               </div>
-            </code>
+              <CopyCommand command="ccproxy" className="max-w-none" />
+            </div>
           </div>
         </div>
       </section>
