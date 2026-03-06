@@ -1,24 +1,24 @@
 // Anthropic (incoming)
 
 export interface AnthropicContentBlockText {
-  type: "text";
+  type: 'text';
   text: string;
 }
 
 export interface AnthropicContentBlockImage {
-  type: "image";
-  source: { type: "base64" | "url"; media_type?: string; data?: string; url?: string };
+  type: 'image';
+  source: { type: 'base64' | 'url'; media_type?: string; data?: string; url?: string };
 }
 
 export interface AnthropicContentBlockToolUse {
-  type: "tool_use";
+  type: 'tool_use';
   id: string;
   name: string;
   input: Record<string, unknown>;
 }
 
 export interface AnthropicContentBlockToolResult {
-  type: "tool_result";
+  type: 'tool_result';
   tool_use_id: string;
   content: string | AnthropicContentBlock[];
 }
@@ -30,7 +30,7 @@ export type AnthropicContentBlock =
   | AnthropicContentBlockToolResult;
 
 export interface AnthropicMessage {
-  role: "user" | "assistant";
+  role: 'user' | 'assistant';
   content: string | AnthropicContentBlock[];
 }
 
@@ -56,12 +56,12 @@ export interface AnthropicRequest {
 // OpenAI (outgoing)
 
 export interface OpenAIContentPartText {
-  type: "text";
+  type: 'text';
   text: string;
 }
 
 export interface OpenAIContentPartImage {
-  type: "image_url";
+  type: 'image_url';
   image_url: { url: string };
 }
 
@@ -69,12 +69,12 @@ export type OpenAIContentPart = OpenAIContentPartText | OpenAIContentPartImage;
 
 export interface OpenAIToolCall {
   id: string;
-  type: "function";
+  type: 'function';
   function: { name: string; arguments: string };
 }
 
 export interface OpenAIMessage {
-  role: "system" | "user" | "assistant" | "tool";
+  role: 'system' | 'user' | 'assistant' | 'tool';
   content: string | OpenAIContentPart[] | null;
   tool_calls?: OpenAIToolCall[];
   tool_call_id?: string;
@@ -82,7 +82,7 @@ export interface OpenAIMessage {
 }
 
 export interface OpenAITool {
-  type: "function";
+  type: 'function';
   function: {
     name: string;
     description?: string;
@@ -98,14 +98,14 @@ export interface OpenAIRequest {
   top_p?: number;
   stream?: boolean;
   tools?: OpenAITool[];
-  tool_choice?: "auto" | "none" | "required" | { type: "function"; function: { name: string } };
+  tool_choice?: 'auto' | 'none' | 'required' | { type: 'function'; function: { name: string } };
   stop?: string[];
 }
 
 // Translated result
 
 export interface TranslatedRequest {
-  provider: "openai" | "gemini" | "ollama";
+  provider: 'openai' | 'gemini' | 'ollama';
   model: string;
   translatedRequest: OpenAIRequest;
 }

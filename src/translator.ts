@@ -1,4 +1,4 @@
-import { config } from "./config.js";
+import { config } from './config.js';
 import type {
   AnthropicRequest,
   AnthropicMessage,
@@ -9,19 +9,21 @@ import type {
   OpenAIContentPart,
   OpenAIRequest,
   TranslatedRequest,
-} from "./types.js";
+} from './types.js';
 
 // Map Claude model names → big/small model based on provider
-function resolveModel(claudeModel: string): { provider: "openai" | "gemini" | "ollama"; model: string } {
+function resolveModel(claudeModel: string): {
+  provider: 'openai' | 'gemini' | 'ollama';
+  model: string;
+} {
   const lc = claudeModel.toLowerCase();
 
   // If the user explicitly passes a known model name, use it directly
-  if (config.isOpenAIModel(claudeModel)) return { provider: "openai", model: claudeModel };
-  if (config.isGeminiModel(claudeModel)) return { provider: "gemini", model: claudeModel };
-  if (config.isOllamaModel(claudeModel)) return { provider: "ollama", model: claudeModel };
+  if (config.isOpenAIModel(claudeModel)) return { provider: 'openai', model: claudeModel };
+  if (config.isGeminiModel(claudeModel)) return { provider: 'gemini', model: claudeModel };
 
   // Map Claude haiku → small model, sonnet/opus → big model
-  const isSmall = lc.includes("haiku");
+  const isSmall = lc.includes('haiku');
   const targetModel = isSmall ? config.smallModel : config.bigModel;
   const provider = config.resolveProvider(targetModel);
 
@@ -29,30 +31,28 @@ function resolveModel(claudeModel: string): { provider: "openai" | "gemini" | "o
 }
 
 function systemPromptToString(
-  system?: string | Array<{ type: string; text: string }>
+  system?: string | Array<{ type: string; text: string }>,
 ): string | undefined {
   if (!system) return undefined;
-  if (typeof system === "string") return system;
-  return system.map((b) => b.text).join("\n");
+  if (typeof system === 'string') return system;
+  return system.map((b) => b.text).join('\n');
 }
 
 function contentBlocksToOpenAI(
-  content: string | AnthropicContentBlock[]
+  content: string | AnthropicContentBlock[],
 ): string | OpenAIContentPart[] | null {
-  if (typeof content === "string") return content;
+  if (typeof content === 'string') return content;
 
   const parts: OpenAIContentPart[] = [];
 
   for (const block of content) {
-    if (block.type === "text") {
-      parts.push({ type: "text", text: block.text });
-    } else if (block.type === "image") {
+    if (block.type === 'text') {
+      parts.push({ type: 'text', text: block.text });
+    } else if (block.type === 'image') {
       const src = block.source;
       const url =
-        src.type === "base64"
-          ? `data:${src.media_type};base64,${src.data}`
-          : (src.url ?? "");
-      parts.push({ type: "image_url", image_url: { url } });
+        src.type === 'base64' ? `data:${src.media_type};base64,${src.data}` : (src.url ?? '');
+      parts.push({ type: 'image_url', image_url: { url } });
     }
     // tool_use and tool_result handled separately below
   }
@@ -66,21 +66,21 @@ function translateMessages(messages: AnthropicMessage[]): OpenAIMessage[] {
   for (const msg of messages) {
     const content = msg.content;
 
-    if (typeof content === "string") {
+    if (typeof content === 'string') {
       result.push({ role: msg.role, content });
       continue;
     }
 
     // Check if this assistant message contains tool_use blocks
-    const toolUseBlocks = content.filter((b) => b.type === "tool_use");
-    const textBlocks = content.filter((b) => b.type === "text");
+    const toolUseBlocks = content.filter((b) => b.type === 'tool_use');
+    const textBlocks = content.filter((b) => b.type === 'text');
 
-    if (msg.role === "assistant" && toolUseBlocks.length > 0) {
+    if (msg.role === 'assistant' && toolUseBlocks.length > 0) {
       const toolCalls = toolUseBlocks.map((b) => {
-        if (b.type !== "tool_use") throw new Error("unreachable");
+        if (b.type !== 'tool_use') throw new Error('unreachable');
         return {
           id: b.id,
-          type: "function" as const,
+          type: 'function' as const,
           function: {
             name: b.name,
             arguments: JSON.stringify(b.input),
@@ -89,35 +89,37 @@ function translateMessages(messages: AnthropicMessage[]): OpenAIMessage[] {
       });
 
       const textContent =
-        textBlocks.length > 0 ? textBlocks.map((b) => (b.type === "text" ? b.text : "")).join("") : null;
+        textBlocks.length > 0
+          ? textBlocks.map((b) => (b.type === 'text' ? b.text : '')).join('')
+          : null;
 
-      result.push({ role: "assistant", content: textContent, tool_calls: toolCalls });
+      result.push({ role: 'assistant', content: textContent, tool_calls: toolCalls });
       continue;
     }
 
     // Check for tool_result blocks (user role)
-    const toolResultBlocks = content.filter((b) => b.type === "tool_result");
-    if (msg.role === "user" && toolResultBlocks.length > 0) {
+    const toolResultBlocks = content.filter((b) => b.type === 'tool_result');
+    if (msg.role === 'user' && toolResultBlocks.length > 0) {
       for (const block of toolResultBlocks) {
-        if (block.type !== "tool_result") continue;
+        if (block.type !== 'tool_result') continue;
         const toolContent =
-          typeof block.content === "string"
+          typeof block.content === 'string'
             ? block.content
             : Array.isArray(block.content)
-            ? block.content.map((b) => ("text" in b ? b.text : "")).join("")
-            : "";
+              ? block.content.map((b) => ('text' in b ? b.text : '')).join('')
+              : '';
         result.push({
-          role: "tool",
+          role: 'tool',
           tool_call_id: block.tool_use_id,
           content: toolContent,
         });
       }
 
       // Any non-tool_result content goes as a separate user message
-      const nonToolBlocks = content.filter((b) => b.type !== "tool_result");
+      const nonToolBlocks = content.filter((b) => b.type !== 'tool_result');
       if (nonToolBlocks.length > 0) {
         const parts = contentBlocksToOpenAI(nonToolBlocks as AnthropicContentBlock[]);
-        if (parts) result.push({ role: "user", content: parts });
+        if (parts) result.push({ role: 'user', content: parts });
       }
       continue;
     }
@@ -135,7 +137,7 @@ function translateMessages(messages: AnthropicMessage[]): OpenAIMessage[] {
 function translateTools(tools?: AnthropicTool[]): OpenAITool[] | undefined {
   if (!tools || tools.length === 0) return undefined;
   return tools.map((t) => ({
-    type: "function",
+    type: 'function',
     function: {
       name: t.name,
       description: t.description,
@@ -145,13 +147,13 @@ function translateTools(tools?: AnthropicTool[]): OpenAITool[] | undefined {
 }
 
 function translateToolChoice(
-  toolChoice?: AnthropicRequest["tool_choice"]
-): OpenAIRequest["tool_choice"] | undefined {
+  toolChoice?: AnthropicRequest['tool_choice'],
+): OpenAIRequest['tool_choice'] | undefined {
   if (!toolChoice) return undefined;
-  if (toolChoice.type === "auto") return "auto";
-  if (toolChoice.type === "any") return "required";
-  if (toolChoice.type === "tool" && toolChoice.name) {
-    return { type: "function", function: { name: toolChoice.name } };
+  if (toolChoice.type === 'auto') return 'auto';
+  if (toolChoice.type === 'any') return 'required';
+  if (toolChoice.type === 'tool' && toolChoice.name) {
+    return { type: 'function', function: { name: toolChoice.name } };
   }
   return undefined;
 }
@@ -162,7 +164,7 @@ export function translateRequest(req: AnthropicRequest): TranslatedRequest {
   const messages = translateMessages(req.messages);
 
   if (systemContent) {
-    messages.unshift({ role: "system", content: systemContent });
+    messages.unshift({ role: 'system', content: systemContent });
   }
 
   const openAIReq: OpenAIRequest = {
